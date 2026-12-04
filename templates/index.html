@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#121726">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>HoYoLab Code Notifier</title>
     <link rel="preload" href="/static/fonts/mplus-rounded-700-latin.woff2" as="font" type="font/woff2" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
@@ -336,14 +337,12 @@
             transition: border-color 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
         }
         .slot img { width: 34px; height: 34px; border-radius: 50%; filter: grayscale(1) brightness(0.7); opacity: 0.6; transition: filter 200ms var(--ease), opacity 200ms var(--ease); }
-        .slot:hover { border-color: var(--trim-soft); color: var(--text-2); }
-        .slot[aria-pressed="true"] { border-color: var(--trim); background: linear-gradient(180deg, rgba(211, 188, 142, 0.16), rgba(211, 188, 142, 0.04)); color: var(--text); }
-        .slot[aria-pressed="true"] img { filter: none; opacity: 1; }
-        .slot[aria-pressed="true"]::after {
+        .slot[data-on="true"] { border-color: var(--trim); background: linear-gradient(180deg, rgba(211, 188, 142, 0.16), rgba(211, 188, 142, 0.04)); color: var(--text); }
+        .slot[data-on="true"] img { filter: none; opacity: 1; }
+        .slot[data-on="true"]::after {
             content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%;
             background: var(--trim); box-shadow: 0 0 0 2px var(--night-3);
         }
-        .slot.is-busy { opacity: 0.6; pointer-events: none; }
 
         .recipients-empty { padding: 20px; text-align: center; color: var(--text-2); border: 1px dashed var(--trim-soft); border-radius: var(--radius); font-size: 0.9rem; }
 
@@ -415,6 +414,17 @@
         .ledger-note { font-size: 0.78rem; color: var(--text-3); margin-top: 8px; }
         .chart-wrap { position: relative; height: 220px; margin-top: 16px; }
         .archive-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+        .archive-sub { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); margin: 22px 0 8px; }
+        .archive-sub:first-child { margin-top: 0; }
+        .table-scroll { overflow-x: auto; }
+        .recipient-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .recipient-table th, .recipient-table td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--trim-faint); white-space: nowrap; }
+        .recipient-table th { font-size: 0.75rem; font-weight: 600; color: var(--text-3); }
+        .recipient-table th:first-child, .recipient-table td:first-child { text-align: left; }
+        .recipient-table td { font-family: var(--mono); }
+        .recipient-table td:first-child { font-family: inherit; font-weight: 600; }
+        .recipient-table .when { color: var(--text-3); font-family: inherit; font-size: 0.8rem; }
+        .recipient-table .th-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 
         .skeleton { height: 64px; border-radius: 8px; background: linear-gradient(90deg, var(--night-3), var(--night-4), var(--night-3)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
         @keyframes shimmer { to { background-position: -200% 0; } }
@@ -701,6 +711,7 @@
                     <button class="icon-btn" onclick="loadStatistics(); loadFrequencyChart();" title="Refresh statistics" aria-label="Refresh statistics"><svg class="i"><use href="#i-refresh"/></svg></button>
                 </div>
                 <div class="panel-body">
+                    <h3 class="archive-sub">All recipients</h3>
                     <dl class="ledger" id="statsGrid">
                         <div class="ledger-cell"><div class="skeleton" style="height: 44px"></div></div>
                     </dl>
@@ -708,6 +719,13 @@
                     <div class="chart-wrap" id="chartWrap">
                         <canvas id="codeFrequencyChart" aria-label="Codes found per day, last 30 days" role="img"></canvas>
                     </div>
+                    <h3 class="archive-sub">Per recipient</h3>
+                    <div class="table-scroll">
+                        <table class="recipient-table" id="recipientStats">
+                            <tbody><tr><td><div class="skeleton" style="height: 32px"></div></td></tr></tbody>
+                        </table>
+                    </div>
+                    <p class="ledger-note" id="recipientNote"></p>
                     <div class="archive-actions">
                         <button class="btn btn-quiet" onclick="exportCSV()"><svg class="i"><use href="#i-download"/></svg>Export CSV</button>
                         <button class="btn btn-quiet" onclick="exportJSON()"><svg class="i"><use href="#i-download"/></svg>Export JSON</button>
@@ -807,8 +825,22 @@
         const unreadCount = (k, list) => list.filter(c => isUnread(k, c.code)).length;
         function markRead(k, code) { if (seen && !seen.has(`${k}:${code}`)) { seen.add(`${k}:${code}`); saveSeen(); } }
 
-        // Statistics API URL - uses the backend service
-        const STATS_API_URL = 'https://hoyolab-backend.satrawi.com';
+        // Statistics are served by this app from its own history (sent codes,
+        // when each was found, and which recipients it reached).
+        const STATS_API_URL = '';
+
+        // State-changing requests to this app carry the CSRF token.
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = (resource, options = {}) => {
+            const method = (options.method || 'GET').toUpperCase();
+            const url = new URL(typeof resource === 'string' ? resource : resource.url, location.href);
+            if (url.origin === location.origin && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+                const headers = new Headers(options.headers || {});
+                headers.set('X-CSRF-Token', document.querySelector('meta[name="csrf-token"]').content);
+                return nativeFetch(resource, { ...options, headers });
+            }
+            return nativeFetch(resource, options);
+        };
 
         // Official game icons from HoYoLab; order here is the display order everywhere
         const GAMES = {
@@ -853,7 +885,7 @@
                 const sent = status.sent_codes || {};
                 grid.innerHTML = ledgerCell('Sent from here', Object.values(sent).flat().length)
                     + Object.entries(GAMES).map(([k, g]) => ledgerCell(g.short, (sent[k] || []).length, g.color)).join('');
-                note.textContent = 'Statistics service unreachable, so these are codes sent by this instance and the 30-day chart is hidden.';
+                note.textContent = 'Statistics could not be loaded, so these counts come from the code list.';
             }
         }
 
@@ -937,6 +969,7 @@
                 document.getElementById('timezone').value = config.timezone || 'UTC';
                 renderSettingsSummary();
                 renderWebhooks();
+                renderRecipientStats();
                 renderStatus();
                 renderMail();
             } catch (error) {
@@ -975,11 +1008,39 @@
                 status = await response.json();
                 renderStatus();
                 renderMail();
+                renderRecipientStats();
                 if (!statsFromService) loadStatistics();
             } catch (error) {
                 document.getElementById('statusIndicator').className = 'status-dot stopped';
                 document.getElementById('statusText').textContent = 'Server unreachable';
             }
+        }
+
+        // ---------- Per-recipient stats ----------
+        function renderRecipientStats() {
+            const table = document.getElementById('recipientStats');
+            const note = document.getElementById('recipientNote');
+            const webhooks = config.webhooks || [];
+            const rs = status.recipients || { items: [] };
+            if (!webhooks.length) {
+                table.innerHTML = '<tbody><tr><td>No recipients yet.</td></tr></tbody>';
+                note.textContent = '';
+                return;
+            }
+            const head = '<thead><tr><th scope="col">Recipient</th><th scope="col">Delivered</th>'
+                + Object.entries(GAMES).map(([, g]) => `<th scope="col"><span class="th-dot" style="background:${g.color}"></span>${esc(g.short)}</th>`).join('')
+                + '<th scope="col">Last code</th></tr></thead>';
+            const rows = webhooks.map((w, i) => {
+                const r = rs.items[i] || { total: 0, by_game: {}, last: null };
+                const last = r.last ? new Date(r.last).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+                return `<tr><td>${esc(w.name || `Recipient ${i + 1}`)}</td><td>${r.total}</td>`
+                    + Object.keys(GAMES).map(k => `<td>${r.by_game[k] || 0}</td>`).join('')
+                    + `<td class="when">${esc(last)}</td></tr>`;
+            }).join('');
+            table.innerHTML = head + `<tbody>${rows}</tbody>`;
+            note.textContent = 'Counts start when per-recipient delivery tracking began'
+                + (rs.since ? ` (${new Date(rs.since).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })})` : '')
+                + '; codes sent before that are only in the totals above.';
         }
 
         // ---------- Mailbox ----------
@@ -1145,12 +1206,12 @@
                             <button class="icon-btn danger" onclick="removeWebhook(${i})" title="Remove" aria-label="Remove ${esc(name)}">${icon('trash')}</button>
                             </div>
                         </div>
-                        <div class="slots" role="group" aria-label="Games sent to ${esc(name)}">
+                        <div class="slots" role="list" aria-label="Games sent to ${esc(name)}">
                             ${Object.entries(GAMES).map(([k, g]) => `
-                                <button class="slot" aria-pressed="${games[k] === true}" onclick="toggleWebhookGame(${i}, '${k}', this)" title="${esc(g.name)}">
+                                <span class="slot" role="listitem" data-on="${games[k] === true}" title="${esc(g.name)}: ${games[k] === true ? 'on' : 'off'} (change with Edit)">
                                     <img src="${g.icon}" alt="" loading="lazy">
-                                    <span>${esc(g.short)}</span>
-                                </button>`).join('')}
+                                    <span>${esc(g.short)}<span class="sr-only">: ${games[k] === true ? 'on' : 'off'}</span></span>
+                                </span>`).join('')}
                         </div>
                     </li>`;
             }).join('');
@@ -1352,33 +1413,6 @@
                 showToast(result.success ? 'Support reminder sent' : (result.message || 'Could not send reminder'), result.success ? 'success' : 'error');
             } catch (error) {
                 showToast('Could not send support reminder', 'error');
-            }
-        }
-
-        async function toggleWebhookGame(index, gameKey, btn) {
-            const webhook = config.webhooks[index];
-            if (!webhook) return;
-            const newGames = { ...webhook.games, [gameKey]: !(webhook.games || {})[gameKey] };
-            btn?.classList.add('is-busy');
-            try {
-                const response = await fetch(`/api/webhooks/${index}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: webhook.name, url: webhook.url, games: newGames })
-                });
-                const result = await response.json();
-                if (result.success) {
-                    config.webhooks[index].games = newGames;
-                    renderWebhooks();
-                    renderMail();
-                    showToast(`${GAME_NAMES[gameKey]} ${newGames[gameKey] ? 'on' : 'off'} for ${webhook.name || 'recipient'}`, 'info');
-                } else {
-                    btn?.classList.remove('is-busy');
-                    showToast(result.message || 'Could not update recipient', 'error');
-                }
-            } catch (error) {
-                btn?.classList.remove('is-busy');
-                showToast('Could not update recipient', 'error');
             }
         }
 
