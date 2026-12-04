@@ -11,7 +11,7 @@ Automatically monitors for new HoYoLab redemption codes and sends notifications 
 
 ## Features
 
-- 🎮 Supports **Genshin Impact**, **Honkai: Star Rail**, and **Zenless Zone Zero**
+- 🎮 Supports **Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, and **Petit Planet**
 - 🔔 **Multi-Webhook Support** - Send to multiple Discord channels with per-webhook game selection
 - ⏰ **Code Expiration Tracking** - See when codes expire with timezone-aware display
 - � **Code Statistics Dashboard** - Track total codes, weekly/monthly stats, and frequency charts
@@ -125,6 +125,7 @@ When a new code is found, you'll receive a Discord notification with game-specif
 | Genshin Impact | Paimon | Official game icon |
 | Honkai: Star Rail | PomPom | Official game icon |
 | Zenless Zone Zero | Eous | Official game icon |
+| Petit Planet | Petit Planet | Official game icon |
 
 ```
 🎁 New Code Available for Genshin Impact!
@@ -180,6 +181,7 @@ The statistics dashboard is now served **locally** from the notifier's persisted
 | `PORT` | `5000` | Web server port |
 | `ADMIN_TOKEN` | Automatically generated | Password for HTTP Basic authentication; set 16+ characters for predictable deployment |
 | `ADMIN_TOKEN_PATH` | `<config directory>/admin_token` | Persisted password file when `ADMIN_TOKEN` is unset |
+| `STATS_SERVICE_URL` | `https://hoyolab-backend.satrawi.com/api/webhook/code-discovered` | Shared statistics service that each newly delivered code is reported to; empty disables it. The dashboard's own statistics never depend on it |
 
 ## Data Persistence
 
@@ -218,7 +220,7 @@ statistics server. To run regression tests: `python -m unittest discover -s test
 
 ## Credits
 
-Code data sourced from [api.ennead.cc](https://api.ennead.cc) (maintained by [torikushiii](https://github.com/torikushiii))
+Code data sourced from [api.ennead.cc](https://api.ennead.cc) (maintained by [torikushiii](https://github.com/torikushiii)) and HoYoLab's official game pages (livestream codes; the only source for Petit Planet so far)
 
 ## Contributing
 

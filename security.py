@@ -16,6 +16,7 @@ from flask import Response, jsonify, request
 
 WEBHOOK_PATTERN = re.compile(r"^/api/webhooks/[0-9]+/[A-Za-z0-9_.-]+$")
 VALID_DISCORD_HOSTS = {"discord.com", "discordapp.com"}
+SUPPORTED_GAMES = ("genshin", "starrail", "zenless", "planet")
 
 
 def validate_discord_url(value):
@@ -49,14 +50,14 @@ def normalize_webhook(raw):
         raise ValueError("Webhook name must be 80 characters or fewer")
     games = raw.get("games", {})
     if not isinstance(games, dict) or any(
-        key not in {"genshin", "starrail", "zenless"} or not isinstance(val, bool)
+        key not in SUPPORTED_GAMES or not isinstance(val, bool)
         for key, val in games.items()
     ):
         raise ValueError("Games must contain supported game names and boolean toggles")
     return {
         "name": name.strip() or "Webhook",
         "url": url,
-        "games": {game: games.get(game, False) for game in ("genshin", "starrail", "zenless")},
+        "games": {game: games.get(game, False) for game in SUPPORTED_GAMES},
     }
 
 

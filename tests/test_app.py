@@ -14,6 +14,7 @@ TEST_DIR = tempfile.TemporaryDirectory()
 os.environ["CONFIG_PATH"] = str(Path(TEST_DIR.name) / "config.json")
 os.environ["CODES_PATH"] = str(Path(TEST_DIR.name) / "sent_codes.json")
 os.environ["ADMIN_TOKEN"] = "test-token-with-at-least-32-characters"
+os.environ["STATS_SERVICE_URL"] = ""  # never post to the real stats service
 notifier = importlib.import_module("app")
 notifier.stop_checker.set()
 CSRF = hmac.digest(
@@ -118,6 +119,36 @@ class DashboardSecurityTests(unittest.TestCase):
             self.assertTrue(notifier.send_discord_notification("genshin", data))
             self.assertEqual(send.call_count, 3)
             self.assertEqual(send.call_args.args[0], other)
+
+    def test_petit_planet_recipient_accepted(self):
+        result = self.client.post("/api/webhooks", headers=self.headers, json={
+            "name": "planet", "url": VALID_URL, "games": {"planet": True}})
+        self.assertEqual(result.status_code, 200, result.json)
+        self.assertTrue(notifier.config["webhooks"][0]["games"]["planet"])
+
+    def test_recipient_stats_follow_delivery_log(self):
+        other = "https://discord.com/api/webhooks/123456789/second_token.abc"
+        notifier.config["webhooks"] = [
+            {"name": "primary", "url": VALID_URL, "games": {"genshin": True, "zenless": True}},
+            {"name": "backup", "url": other, "games": {"genshin": True}},
+        ]
+        digest = lambda url: hashlib.sha256(url.encode()).hexdigest()
+        notifier.delivered_by_webhook.clear()
+        notifier.delivered_by_webhook.update({
+            "genshin:AAA": [digest(VALID_URL), digest(other)],
+            "zenless:BBB": [digest(VALID_URL)],
+        })
+        notifier.code_seen_at.update({
+            "genshin": {"AAA": "2026-12-01T10:00:00+00:00"},
+            "zenless": {"BBB": "2026-12-03T10:00:00+00:00"},
+        })
+        stats = self.client.get("/api/status", headers=self.read_headers).json["recipients"]
+        primary, backup = stats["items"]
+        self.assertEqual(primary["total"], 2)
+        self.assertEqual(primary["by_game"], {"genshin": 1, "zenless": 1})
+        self.assertEqual(primary["last"], "2026-12-03T10:00:00+00:00")
+        self.assertEqual(backup["total"], 1)
+        self.assertEqual(stats["since"], "2026-12-01T10:00:00+00:00")
 
 
 if __name__ == "__main__":
