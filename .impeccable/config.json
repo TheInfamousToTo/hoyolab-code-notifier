@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "templates/index.html"
+        ],
+        "createdAt": "2026-12-04T10:35:37.575Z",
+        "reason": "finish reviewer: padding lives on .panel-head/.panel-body/.dialog-head/.dialog-body; optgroup is native"
+      }
+    ]
+  }
+}
