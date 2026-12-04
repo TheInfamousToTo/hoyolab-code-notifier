@@ -54,9 +54,9 @@ GAMES_DATA = {
     },
     "planet": {
         "name": "Petit Planet",
-        # Only api.satrawi.com/hoyolab serves Petit Planet so far (ennead 404s it).
-        # Codes are redeemed in-game (Settings > Account > Redemption Code).
-        "api_slug": "petit",
+        # Upstream hoyoverse-api's slug; served by api.satrawi.com/hoyolab now and by
+        # api.ennead.cc once it deploys. Codes are redeemed in-game.
+        "api_slug": "petitplanet",
         "hoyolab_game_id": 10
     }
 }
