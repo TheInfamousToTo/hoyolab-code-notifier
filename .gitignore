@@ -37,3 +37,8 @@ logs/
 .env.*.local
 
 PROMO_MESSAGE.txt
+# Impeccable design tool: local review captures and session state
+.impeccable/review/
+.impeccable/questions/
+.impeccable/hook.cache.json
+.impeccable/mocks/

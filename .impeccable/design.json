@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: HoYoLab Code Notifier",
+  "extensions": {
+    "colorMeta": {
+      "night": { "role": "neutral", "displayName": "Night", "tonalRamp": ["#191f34", "#2b365a", "#3d4e80", "#4f65a6", "#7184bc", "#97a5ce", "#c1c9e1", "#eaedf5"] },
+      "night-2": { "role": "neutral", "displayName": "Night Panel", "tonalRamp": ["#1a2133", "#2d3958", "#40517d", "#5369a2", "#7588b8", "#9aa8cb", "#c2cbe0", "#ebeef5"] },
+      "night-3": { "role": "neutral", "displayName": "Night Raised", "tonalRamp": ["#1b2132", "#2e3957", "#41517b", "#5569a0", "#7688b6", "#9ba8ca", "#c3cbdf", "#ebeef4"] },
+      "night-4": { "role": "neutral", "displayName": "Night High", "tonalRamp": ["#1b2032", "#2e3856", "#42507b", "#56679f", "#7786b6", "#9ba7ca", "#c3cadf", "#ebedf4"] },
+      "trim": { "role": "primary", "displayName": "Mailroom Gold", "tonalRamp": ["#372c15", "#5f4c25", "#886c35", "#b08c45", "#c4a669", "#d4be91", "#e5d8bd", "#f6f2e9"] },
+      "trim-hover": { "role": "primary", "displayName": "Lifted Gold" },
+      "trim-soft": { "role": "primary", "displayName": "Gold Hairline (24%)" },
+      "trim-faint": { "role": "primary", "displayName": "Gold Hairline (12%)" },
+      "letter-trim": { "role": "secondary", "displayName": "Stock Trim", "tonalRamp": ["#362c17", "#5d4c27", "#856c38", "#ac8c49", "#c1a56c", "#d2bd93", "#e4d8be", "#f6f2e9"] },
+      "letter-fold": { "role": "secondary", "displayName": "Fold Shade" },
+      "cream": { "role": "secondary", "displayName": "Letter Stock", "tonalRamp": ["#332a19", "#59492b", "#7f683e", "#a58750", "#bba172", "#cdba98", "#e1d6c1", "#f5f1ea"] },
+      "cream-2": { "role": "secondary", "displayName": "Fresh Stock", "tonalRamp": ["#372c16", "#5f4c26", "#876c36", "#af8c46", "#c3a56a", "#d3bd92", "#e5d8bd", "#f6f2e9"] },
+      "ink": { "role": "secondary", "displayName": "Letter Ink", "tonalRamp": ["#1d2130", "#323952", "#475275", "#5d6a98", "#7d88b0", "#a0a8c5", "#c6cbdc", "#eceef3"] },
+      "ink-2": { "role": "secondary", "displayName": "Faded Ink", "tonalRamp": ["#22242a", "#3c3f49", "#555a68", "#6e7487", "#8c91a1", "#abafba", "#cdcfd6", "#eeeff1"] },
+      "ink-deep": { "role": "secondary", "displayName": "Deep Ink" },
+      "text": { "role": "neutral", "displayName": "Parchment Text" },
+      "text-2": { "role": "neutral", "displayName": "Worn Text", "tonalRamp": ["#2b2821", "#4b4639", "#6b6352", "#8b806a", "#a59c88", "#bdb6a8", "#d7d3cb", "#f2f0ee"] },
+      "text-3": { "role": "neutral", "displayName": "Faint Text", "tonalRamp": ["#2a2823", "#48453c", "#676256", "#857f6f", "#a09a8d", "#b9b5ac", "#d5d3cd", "#f1f0ee"] },
+      "slate": { "role": "neutral", "displayName": "Slate", "tonalRamp": ["#20242c", "#383f4d", "#4f596d", "#67738e", "#8691a7", "#a6aebf", "#caced8", "#edeff2"] },
+      "danger": { "role": "tertiary", "displayName": "Coral Warning", "tonalRamp": ["#41120b", "#712014", "#a12d1c", "#d03b25", "#e0604d", "#e88b7d", "#f1b9b1", "#fae8e5"] },
+      "danger-ink": { "role": "tertiary", "displayName": "Seal Red", "tonalRamp": ["#3d1510", "#69251c", "#963427", "#c24333", "#d46759", "#df9086", "#ecbcb6", "#f9e9e7"] },
+      "warn": { "role": "tertiary", "displayName": "Amber Notice", "tonalRamp": ["#422f0a", "#735212", "#a37419", "#d49721", "#e3af4a", "#ebc47a", "#f3dcaf", "#fbf3e4"] },
+      "ok": { "role": "tertiary", "displayName": "Running Green", "tonalRamp": ["#183716", "#295f25", "#3b8735", "#4db045", "#6fc469", "#96d491", "#c0e5bd", "#eaf6e9"] },
+      "genshin": { "role": "tertiary", "displayName": "Genshin Teal", "tonalRamp": ["#11393b", "#1e6266", "#2b8b92", "#38b5bd", "#5dc8d0", "#89d7dc", "#b8e7ea", "#e7f7f8"] },
+      "starrail": { "role": "tertiary", "displayName": "Star Rail Violet", "tonalRamp": ["#190944", "#2c1075", "#3e16a7", "#501dd8", "#7346e6", "#9878ed", "#c1aef4", "#eae4fb"] },
+      "zenless": { "role": "tertiary", "displayName": "Zenless Amber", "tonalRamp": ["#483105", "#7d5508", "#b1790b", "#e69c0f", "#f2b33a", "#f6c86f", "#f9dea9", "#fdf4e2"] },
+      "planet": { "role": "tertiary", "displayName": "Planet Green", "tonalRamp": ["#1a3a13", "#2e6421", "#418e2e", "#54b93c", "#76cc61", "#9bd98c", "#c3e8ba", "#ebf7e8"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Panel and dialog titles." },
+      "title": { "displayName": "Title", "purpose": "App name in the status ribbon; letter sender line at 1.05rem." },
+      "body": { "displayName": "Body", "purpose": "All running copy, tabular figures on." },
+      "label": { "displayName": "Label", "purpose": "Field labels, fact terms, hints, counts, dates; sentence case." },
+      "button": { "displayName": "Button", "purpose": "Buttons and tabs." },
+      "code-display": { "displayName": "Code Display", "purpose": "The code inside an opened letter." },
+      "code": { "displayName": "Code", "purpose": "Codes in letter rows, webhook ids, tab counts." },
+      "figure": { "displayName": "Figure", "purpose": "Archive ledger totals." }
+    },
+    "shadows": [
+      { "name": "ribbon", "value": "0 8px 24px -12px rgba(0, 0, 0, 0.6)", "purpose": "Status ribbon lift." },
+      { "name": "letter", "value": "0 14px 30px -14px rgba(0, 0, 0, 0.7), inset 0 0 0 1px #c9b17f, inset 0 0 0 5px #ece5d8, inset 0 0 0 6px rgba(201, 177, 127, 0.55)", "purpose": "Opened letter: lift plus double gold inner trim." },
+      { "name": "dialog", "value": "0 30px 60px -20px rgba(0, 0, 0, 0.8)", "purpose": "Dialogs, over a rgba(8, 10, 18, 0.7) backdrop with 3px blur." },
+      { "name": "toast", "value": "0 12px 30px -10px rgba(0, 0, 0, 0.7)", "purpose": "Toast pill." },
+      { "name": "focus-ring", "value": "0 0 0 3px rgba(211, 188, 142, 0.15)", "purpose": "Input focus, paired with a trim border." },
+      { "name": "seal-coin", "value": "inset 0 0 0 3px #1a2133, inset 0 0 0 4px #d3bc8e", "purpose": "Coin edge on the gold seal." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All state transitions and entrances." },
+      { "name": "state", "value": "160-200ms", "purpose": "Hover, border, color and filter changes." },
+      { "name": "unfold", "value": "260ms clip-path from the folded corner", "purpose": "Opening a letter." },
+      { "name": "rise", "value": "220ms, from opacity 0 and translateY(8px)", "purpose": "Dialog entrance." },
+      { "name": "toast-slide", "value": "260ms translate from below the viewport", "purpose": "Toast in and out." },
+      { "name": "pulse", "value": "2.4s infinite ring on the running dot", "purpose": "Live status only." },
+      { "name": "reduced-motion", "value": "animation and transition none", "purpose": "Honored globally." }
+    ],
+    "breakpoints": [
+      { "name": "desk-stack", "value": "980px" },
+      { "name": "phone", "value": "720px" },
+      { "name": "narrow", "value": "480px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default pill action on night surfaces.",
+      "html": "<button class=\"ds-btn\">Add recipient</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--trim-soft, rgba(211,188,142,0.24)); background: var(--night-3, #222a40); color: var(--text, #ece5d8); font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1), border-color 180ms cubic-bezier(0.16,1,0.3,1), transform 180ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover { background: var(--night-4, #2b3450); border-color: var(--trim, #d3bc8e); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--trim, #d3bc8e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Gold Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "The one primary action per region.",
+      "html": "<button class=\"ds-btn-gold\">Check now</button>",
+      "css": ".ds-btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--trim, #d3bc8e); background: var(--trim, #d3bc8e); color: var(--night, #121726); font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1), transform 180ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-gold:hover { background: #e0cba0; border-color: #e0cba0; } .ds-btn-gold:active { transform: translateY(1px); } .ds-btn-gold:focus-visible { outline: 2px solid var(--trim, #d3bc8e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action, outlined in coral.",
+      "html": "<button class=\"ds-btn-danger\">Clear history</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(232,138,124,0.35); background: transparent; color: var(--danger, #e88a7c); font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1), border-color 180ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-danger:hover { background: rgba(232,138,124,0.1); border-color: var(--danger, #e88a7c); } .ds-btn-danger:focus-visible { outline: 2px solid var(--trim, #d3bc8e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Game Tab",
+      "kind": "nav",
+      "refersTo": "tab-selected",
+      "description": "Mailbox tab rail; selected tab is cream stock with an inverted mono count.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-selected=\"true\"><span class=\"ds-tab-ic\"></span>Genshin<span class=\"ds-tab-n\">118</span></button><button class=\"ds-tab\" aria-selected=\"false\"><span class=\"ds-tab-ic\"></span>Zenless<span class=\"ds-tab-n\">24</span><span class=\"ds-tab-new\"></span></button></div>",
+      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 999px; border: 1px solid var(--trim-faint, rgba(211,188,142,0.12)); background: transparent; color: var(--text-2, #b9b2a3); font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: background 180ms cubic-bezier(0.16,1,0.3,1), color 180ms cubic-bezier(0.16,1,0.3,1), border-color 180ms cubic-bezier(0.16,1,0.3,1); } .ds-tab-ic { width: 32px; height: 32px; border-radius: 50%; background: var(--night-4, #2b3450); } .ds-tab-n { font-family: var(--mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.75rem; font-weight: 500; color: var(--text-3, #9a9486); padding: 2px 7px; border-radius: 999px; background: var(--night-3, #222a40); } .ds-tab-new { width: 7px; height: 7px; border-radius: 50%; background: var(--trim, #d3bc8e); } .ds-tab:hover { color: var(--text, #ece5d8); border-color: var(--trim-soft, rgba(211,188,142,0.24)); } .ds-tab[aria-selected=\"true\"] { background: var(--cream, #ece5d8); color: var(--ink, #2a3045); border-color: var(--cream, #ece5d8); } .ds-tab[aria-selected=\"true\"] .ds-tab-n { background: var(--ink, #2a3045); color: var(--cream, #ece5d8); } .ds-tab:focus-visible { outline: 2px solid var(--trim, #d3bc8e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Letter Row",
+      "kind": "custom",
+      "refersTo": "letter-row",
+      "description": "A sent code in the mailbox list; unread rows carry a gold corner dot.",
+      "html": "<ul class=\"ds-letters\"><li><button class=\"ds-row\" aria-selected=\"true\"><span class=\"ds-env\"></span><span class=\"ds-code\">AZHGG7H2ZQZS</span></button></li><li><button class=\"ds-row ds-unread\"><span class=\"ds-env\"></span><span class=\"ds-code\">POYMANSXF877</span><span class=\"ds-exp\">2 days left</span></button></li></ul>",
+      "css": ".ds-letters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trim-faint, rgba(211,188,142,0.12)); } .ds-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 10px; background: transparent; border: 0; border-bottom: 1px solid var(--trim-faint, rgba(211,188,142,0.12)); color: var(--text, #ece5d8); text-align: left; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1); } .ds-row:hover, .ds-row[aria-selected=\"true\"] { background: var(--night-3, #222a40); } .ds-env { position: relative; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; background: var(--night-3, #222a40); } .ds-row[aria-selected=\"true\"] .ds-env { background: var(--trim, #d3bc8e); } .ds-unread .ds-env::after { content: ''; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--trim, #d3bc8e); box-shadow: 0 0 0 2px var(--night-2, #1a2133); } .ds-code { flex: 1; font-family: var(--mono, 'JetBrains Mono', ui-monospace, monospace); font-weight: 500; font-size: 0.86rem; letter-spacing: 0.02em; } .ds-unread .ds-code { font-weight: 700; color: var(--cream-2, #f5f0e6); } .ds-exp { font-size: 0.75rem; color: var(--warn, #e8bd6a); } .ds-row:focus-visible { outline: 2px solid var(--trim, #d3bc8e); outline-offset: -2px; }"
+    },
+    {
+      "name": "Opened Letter",
+      "kind": "card",
+      "refersTo": "letter",
+      "description": "Cream stock with double gold trim and a folded corner; the signature surface.",
+      "html": "<article class=\"ds-letter\"><p class=\"ds-from\">From <b>Genshin Impact</b></p><p class=\"ds-lbl\">Redemption code</p><div class=\"ds-big\">AZHGG7H2ZQZS</div><button class=\"ds-ink\">Copy code</button><button class=\"ds-paper\">Redeem online</button></article>",
+      "css": ".ds-letter { position: relative; max-width: 340px; background: var(--cream, #ece5d8); color: var(--ink, #2a3045); border-radius: 10px; padding: 22px 22px 20px; font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); box-shadow: 0 14px 30px -14px rgba(0,0,0,0.7), inset 0 0 0 1px #c9b17f, inset 0 0 0 5px #ece5d8, inset 0 0 0 6px rgba(201,177,127,0.55); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); } .ds-letter::after { content: ''; position: absolute; top: 0; right: 0; width: 26px; height: 26px; background: linear-gradient(225deg, transparent 50%, #d8ccb4 50%); border-bottom-left-radius: 4px; } .ds-from { margin: 0 0 16px; font-size: 1.05rem; color: var(--ink-2, #5a5f6e); } .ds-from b { color: var(--ink, #2a3045); font-weight: 800; } .ds-lbl { margin: 0 0 4px; font-size: 0.78rem; color: var(--ink-2, #5a5f6e); } .ds-big { font-family: var(--mono, 'JetBrains Mono', ui-monospace, monospace); font-weight: 700; font-size: 1.5rem; letter-spacing: 0.04em; color: #1b2338; padding: 10px 12px; margin-bottom: 18px; background: var(--cream-2, #f5f0e6); border: 1px dashed #c9b17f; border-radius: 8px; } .ds-ink, .ds-paper { min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-right: 8px; } .ds-ink { background: var(--ink, #2a3045); color: var(--cream, #ece5d8); border: 1px solid var(--ink, #2a3045); } .ds-ink:hover { background: #1b2338; } .ds-paper { background: transparent; color: var(--ink, #2a3045); border: 1px solid #c9b17f; } .ds-paper:hover { background: var(--cream-2, #f5f0e6); border-color: var(--ink, #2a3045); } .ds-letter :focus-visible { outline: 2px solid var(--ink, #2a3045); outline-offset: 2px; }"
+    },
+    {
+      "name": "Reward Slot",
+      "kind": "chip",
+      "refersTo": "slot-on",
+      "description": "Per-game routing toggle on a recipient; lit in gold when on.",
+      "html": "<div class=\"ds-slots\"><button class=\"ds-slot\" aria-pressed=\"true\"><span class=\"ds-slot-ic\"></span>Genshin</button><button class=\"ds-slot\" aria-pressed=\"false\"><span class=\"ds-slot-ic\"></span>Star Rail</button></div>",
+      "css": ".ds-slots { display: grid; grid-template-columns: repeat(2, 96px); gap: 8px; } .ds-slot { position: relative; display: grid; justify-items: center; gap: 4px; min-height: 44px; padding: 8px 4px 6px; border-radius: 10px; border: 1px solid var(--trim-faint, rgba(211,188,142,0.12)); background: var(--night-2, #1a2133); color: var(--text-3, #9a9486); font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); font-size: 0.7rem; font-weight: 700; cursor: pointer; transition: border-color 180ms cubic-bezier(0.16,1,0.3,1), background 180ms cubic-bezier(0.16,1,0.3,1), color 180ms cubic-bezier(0.16,1,0.3,1); } .ds-slot-ic { width: 34px; height: 34px; border-radius: 50%; background: var(--slate, #4a5366); opacity: 0.6; } .ds-slot:hover { border-color: var(--trim-soft, rgba(211,188,142,0.24)); color: var(--text-2, #b9b2a3); } .ds-slot[aria-pressed=\"true\"] { border-color: var(--trim, #d3bc8e); background: linear-gradient(180deg, rgba(211,188,142,0.16), rgba(211,188,142,0.04)); color: var(--text, #ece5d8); } .ds-slot[aria-pressed=\"true\"] .ds-slot-ic { background: var(--cream, #ece5d8); opacity: 1; } .ds-slot[aria-pressed=\"true\"]::after { content: ''; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--trim, #d3bc8e); box-shadow: 0 0 0 2px var(--night-3, #222a40); } .ds-slot:focus-visible { outline: 2px solid var(--trim, #d3bc8e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Night well with a gold focus ring.",
+      "html": "<label class=\"ds-field\"><span>Discord webhook URL</span><input class=\"ds-input\" placeholder=\"https://discord.com/api/webhooks/…\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); } .ds-field span { font-size: 0.82rem; font-weight: 500; color: var(--text-2, #b9b2a3); } .ds-input { width: 100%; min-height: 44px; padding: 0 12px; font: inherit; font-size: 0.95rem; color: var(--text, #ece5d8); background: var(--night, #121726); border: 1px solid var(--trim-faint, rgba(211,188,142,0.12)); border-radius: 10px; transition: border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-input::placeholder { color: var(--text-3, #9a9486); } .ds-input:hover { border-color: var(--trim-soft, rgba(211,188,142,0.24)); } .ds-input:focus { outline: none; border-color: var(--trim, #d3bc8e); box-shadow: 0 0 0 3px rgba(211,188,142,0.15); }"
+    },
+    {
+      "name": "Panel with Trim Rule",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat night panel; the gold trim rule with center diamond is the only ornament.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-head\"><h2>Recipients</h2><span>2</span></div><div class=\"ds-rule\"></div><div class=\"ds-body\">Main Webhook</div></section>",
+      "css": ".ds-panel { background: var(--night-2, #1a2133); border: 1px solid var(--trim-faint, rgba(211,188,142,0.12)); border-radius: 14px; color: var(--text, #ece5d8); font-family: var(--font, 'M PLUS Rounded 1c', system-ui, sans-serif); } .ds-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 12px; } .ds-head h2 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: 0.01em; } .ds-head span { color: var(--text-3, #9a9486); font-size: 0.85rem; } .ds-rule { position: relative; height: 1px; margin: 0 18px 14px; background: linear-gradient(90deg, transparent, rgba(211,188,142,0.24) 12%, rgba(211,188,142,0.24) 88%, transparent); } .ds-rule::after { content: ''; position: absolute; left: 50%; top: -3px; width: 7px; height: 7px; background: var(--night-2, #1a2133); border: 1px solid var(--trim, #d3bc8e); transform: translateX(-50%) rotate(45deg); } .ds-body { padding: 0 18px 18px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The In-Game Mailbox",
+    "overview": "The dashboard is the mailbox a HoYoverse player already knows. Sent codes are letters filed by game, and opening one lays it out on cream letter stock. The rest of the page sits on a night-navy ground in three close tonal steps. A warm gold hairline is the only ornament, and its brighter gold marks whatever is lit, selected or primary. Type is a rounded game-menu sans, and every code, count and figure is set in a monospace.\n\nThe page is dense and quick to read. It is an operator's page for the owner's own instance, so panels sit close together on 20px gutters, rows are 52px and controls are 44px. Depth comes from tonal steps and hairline borders. Only the opened letter, the ribbon, the dialogs and the toast get a soft drop shadow. Motion is short and eased: letters unfold, dialogs rise 8px and toasts slide up. All motion stops under reduced-motion.\n\nThe direction refuses the usual dashboard grid of equal neutral cards with icon tiles. Panels differ in role and weight, and the mailbox holds the most space.",
+    "keyCharacteristics": [
+      "Night-navy tonal ground (`night` to `night-4`), with no pure black and no grey.",
+      "Gold trim (`trim`) as the single accent: hairlines, selected states, the primary button, focus rings.",
+      "Cream stock (`cream`) only for opened or chosen things: the opened letter, the selected tab, the toast.",
+      "Rounded sans for words, mono for codes and numbers, tabular figures throughout.",
+      "Pills for actions and tabs, and 10-14px soft rectangles for surfaces.",
+      "Every touch target is at least 44px."
+    ],
+    "rules": [
+      { "name": "The One Gold Rule", "body": "Gold is the only accent. A new emphasis uses gold at full, soft (24%) or faint (12%) strength. Do not add a new hue for it.", "section": "colors" },
+      { "name": "The Cream Is Opened Rule", "body": "Cream marks something opened or chosen: the opened letter, the active tab, the toast. Panels, rows and inputs stay on night.", "section": "colors" },
+      { "name": "The Hues Are Data Rule", "body": "Game hues appear only as small data marks. The official game icons are what identify each game.", "section": "colors" },
+      { "name": "The Mono Means Exact Rule", "body": "Codes, counts, ids and totals are set in mono, and prose never is.", "section": "typography" },
+      { "name": "The Paper Lifts Rule", "body": "Panels lie flat on the desk. Only paper (the letter, the toast) and overlays (the ribbon, dialogs) cast a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** make new emphasis from the three gold strengths (`trim`, `trim-soft`, `trim-faint`) on night surfaces.",
+      "**Do** keep cream for opened or selected things, and switch to `letter-trim` and `ink` for borders and text on cream.",
+      "**Do** set every code, count, id and total in JetBrains Mono, with tabular figures.",
+      "**Do** keep every interactive target at least 44px, and give touch controls a visible pressed or selected state rather than relying on hover.",
+      "**Do** show per-game toggles as reward slots with the official game icon: greyscale when off, full color with a gold border and dot when on.",
+      "**Do** separate list rows with faint gold hairlines rather than cards or gaps.",
+      "**Do** stop all animation and transitions under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "**Don't** lay the page out as a grid of equal neutral cards with icon tiles.",
+      "**Don't** add a second accent hue, or use game hues as fills, borders or button colors.",
+      "**Don't** add ornament beyond the trim rule, the letter's double trim and fold, and the seal.",
+      "**Don't** put a shadow on a panel. Shadows are for paper and overlays.",
+      "**Don't** set prose or labels in mono, or labels in letterspaced uppercase.",
+      "**Don't** use glyph or emoji icons. Icons are inline SVG line icons."
+    ]
+  }
+}
