@@ -21,30 +21,42 @@ app = Flask(__name__)
 CONFIG_PATH = os.environ.get('CONFIG_PATH', '/app/data/config.json')
 CODES_PATH = os.environ.get('CODES_PATH', '/app/data/sent_codes.json')
 
+# Code APIs (hoyoverse-api instances), queried in order and merged, so one being
+# down doesn't stop notifications. Each serves {base}/{slug}/codes.
+CODES_API_BASES = [
+    b.strip().rstrip('/')
+    for b in os.environ.get(
+        'CODES_API_BASES',
+        'https://api.ennead.cc/mihoyo,https://api.satrawi.com/hoyolab',
+    ).split(',')
+    if b.strip()
+]
+
 # Static game data (not user configurable)
 GAMES_DATA = {
     "genshin": {
         "name": "Genshin Impact",
-        "api_url": "https://api.ennead.cc/mihoyo/genshin/codes",
+        "api_slug": "genshin",
         "redeem_url": "https://genshin.hoyoverse.com/en/gift?code=",
         "hoyolab_game_id": 2
     },
     "starrail": {
         "name": "Honkai: Star Rail",
-        "api_url": "https://api.ennead.cc/mihoyo/starrail/codes",
+        "api_slug": "starrail",
         "redeem_url": "https://hsr.hoyoverse.com/gift?code=",
         "hoyolab_game_id": 6
     },
     "zenless": {
         "name": "Zenless Zone Zero",
-        "api_url": "https://api.ennead.cc/mihoyo/zenless/codes",
+        "api_slug": "zenless",
         "redeem_url": "https://zenless.hoyoverse.com/redemption?code=",
         "hoyolab_game_id": 8
     },
     "planet": {
         "name": "Petit Planet",
-        # No third-party API covers Petit Planet yet: official HoYoLab feed only.
+        # Only api.satrawi.com/hoyolab serves Petit Planet so far (ennead 404s it).
         # Codes are redeemed in-game (Settings > Account > Redemption Code).
+        "api_slug": "petit",
         "hoyolab_game_id": 10
     }
 }
@@ -174,8 +186,9 @@ def fetch_codes(game_key):
     """Fetch codes for a game from every source it has, deduplicated by code"""
     game_data = GAMES_DATA.get(game_key, {})
     codes = []
-    if game_data.get("api_url"):
-        codes += fetch_ennead_codes(game_key, game_data["api_url"])
+    if game_data.get("api_slug"):
+        for base in CODES_API_BASES:
+            codes += fetch_api_codes(game_key, f"{base}/{game_data['api_slug']}/codes")
     if game_data.get("hoyolab_game_id"):
         codes += fetch_hoyolab_codes(game_key, game_data["hoyolab_game_id"])
 
@@ -189,15 +202,15 @@ def fetch_codes(game_key):
     return unique
 
 
-def fetch_ennead_codes(game_key, api_url):
-    """Fetch codes from the ennead.cc aggregator API"""
+def fetch_api_codes(game_key, api_url):
+    """Fetch active codes from one hoyoverse-api instance"""
     try:
         response = requests.get(api_url, headers={
             "User-Agent": "HoyoLabCodeNotifier/1.0"
         }, timeout=10)
 
         if response.status_code != 200:
-            print(f"API returned {response.status_code} for {game_key}")
+            print(f"{api_url} returned {response.status_code} for {game_key}")
             return []
 
         data = response.json()
