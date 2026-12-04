@@ -26,6 +26,7 @@
             --genshin-color: #4fd1c5;
             --starrail-color: #a78bfa;
             --zenless-color: #fbbf24;
+            --planet-color: #7ed957;
             --gradient-hoyo: linear-gradient(135deg, #4a9eff 0%, #a855f7 50%, #fb923c 100%);
         }
 
@@ -401,6 +402,7 @@
         .game-item.genshin { border-left: 3px solid var(--genshin-color); }
         .game-item.starrail { border-left: 3px solid var(--starrail-color); }
         .game-item.zenless { border-left: 3px solid var(--zenless-color); }
+        .game-item.planet { border-left: 3px solid var(--planet-color); }
 
         .game-info {
             display: flex;
@@ -421,6 +423,7 @@
         .game-icon.genshin { background: linear-gradient(135deg, rgba(79, 209, 197, 0.2), rgba(45, 155, 240, 0.2)); }
         .game-icon.starrail { background: linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(100, 80, 200, 0.2)); }
         .game-icon.zenless { background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(255, 140, 0, 0.2)); }
+        .game-icon.planet { background: linear-gradient(135deg, rgba(126, 217, 87, 0.2), rgba(60, 170, 90, 0.2)); }
 
         .game-icon img {
             width: 100%;
@@ -574,6 +577,7 @@
         .codes-dot.genshin { background: var(--genshin-color); }
         .codes-dot.starrail { background: var(--starrail-color); }
         .codes-dot.zenless { background: var(--zenless-color); }
+        .codes-dot.planet { background: var(--planet-color); }
 
         .codes-title {
             font-size: 0.85rem;
@@ -665,6 +669,7 @@
         .stat-card.genshin .stat-value { color: var(--genshin-color); }
         .stat-card.starrail .stat-value { color: var(--starrail-color); }
         .stat-card.zenless .stat-value { color: var(--zenless-color); }
+        .stat-card.planet .stat-value { color: var(--planet-color); }
 
         .card-icon.stats { background: rgba(124, 131, 255, 0.15); }
         .card-icon.stats svg { stroke: #7C83FF; }
@@ -1310,6 +1315,13 @@
                                 Zenless Zone Zero
                             </span>
                         </label>
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="modalGamePlanet" checked style="width: 18px; height: 18px;">
+                            <span style="display: flex; align-items: center; gap: 8px;">
+                                <img src="https://fastcdn.hoyoverse.com/static-resource-v2/2025/09/24/aada3336beaad91e73997f6648a80e54_8862525620124846948.png" style="width: 24px; height: 24px; border-radius: 6px;">
+                                Petit Planet
+                            </span>
+                        </label>
                     </div>
                 </div>
                 <div class="btn-group" style="margin-top: 20px;">
@@ -1335,13 +1347,15 @@
         const GAME_ICONS = {
             genshin: '<img src="https://fastcdn.hoyoverse.com/static-resource-v2/2023/11/08/9db76fb146f82c045bc276956f86e047_6878380451593228482.png" alt="Genshin Impact">',
             starrail: '<img src="https://fastcdn.hoyoverse.com/static-resource-v2/2025/09/24/de09aa694c26b87448cf03af683e3109_6737621355140099473.jpg" alt="Honkai: Star Rail">',
-            zenless: '<img src="https://hyl-static-res-prod.hoyolab.com/communityweb/business/nap.png" alt="Zenless Zone Zero">'
+            zenless: '<img src="https://hyl-static-res-prod.hoyolab.com/communityweb/business/nap.png" alt="Zenless Zone Zero">',
+            planet: '<img src="https://fastcdn.hoyoverse.com/static-resource-v2/2025/09/24/aada3336beaad91e73997f6648a80e54_8862525620124846948.png" alt="Petit Planet">'
         };
 
         const GAME_NAMES = {
             genshin: 'Genshin Impact',
             starrail: 'Honkai: Star Rail',
-            zenless: 'Zenless Zone Zero'
+            zenless: 'Zenless Zone Zero',
+            planet: 'Petit Planet'
         };
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -1381,6 +1395,10 @@
                         <div class="stat-value">${(status.sent_codes?.zenless || []).length}</div>
                         <div class="stat-label">Zenless Zone Zero</div>
                     </div>
+                    <div class="stat-card planet">
+                        <div class="stat-value">${(status.sent_codes?.planet || []).length}</div>
+                        <div class="stat-label">Petit Planet</div>
+                    </div>
                 `;
             }
         }
@@ -1391,7 +1409,8 @@
             const gameColors = {
                 genshin: 'genshin',
                 starrail: 'starrail', 
-                zenless: 'zenless'
+                zenless: 'zenless',
+                planet: 'planet'
             };
             
             let gamesHtml = '';
@@ -1601,13 +1620,13 @@
                             </div>
                         </div>
                         <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;">
-                            ${['genshin', 'starrail', 'zenless'].map(gameKey => {
+                            ${Object.keys(GAME_NAMES).map(gameKey => {
                                 const isEnabled = games[gameKey] === true;
                                 return `
                                     <button class="game-toggle-btn ${isEnabled ? 'enabled' : ''}"
                                             onclick="toggleWebhookGame(${index}, '${gameKey}')"
                                             style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border-radius: 8px; border: 1px solid ${isEnabled ? 'var(--accent)' : 'rgba(255,255,255,0.1)'}; background: ${isEnabled ? 'rgba(124, 131, 255, 0.15)' : 'rgba(255,255,255,0.02)'}; color: ${isEnabled ? 'var(--accent)' : 'var(--text-muted)'}; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; line-height: 1;">
-                                        <img src="${gameKey === 'genshin' ? 'https://fastcdn.hoyoverse.com/static-resource-v2/2023/11/08/9db76fb146f82c045bc276956f86e047_6878380451593228482.png' : gameKey === 'starrail' ? 'https://fastcdn.hoyoverse.com/static-resource-v2/2025/09/24/de09aa694c26b87448cf03af683e3109_6737621355140099473.jpg' : 'https://hyl-static-res-prod.hoyolab.com/communityweb/business/nap.png'}" style="width: 22px; height: 22px; border-radius: 5px; opacity: ${isEnabled ? '1' : '0.5'}; flex-shrink: 0; display: block;">
+                                        <img src="${gameKey === 'genshin' ? 'https://fastcdn.hoyoverse.com/static-resource-v2/2023/11/08/9db76fb146f82c045bc276956f86e047_6878380451593228482.png' : gameKey === 'starrail' ? 'https://fastcdn.hoyoverse.com/static-resource-v2/2025/09/24/de09aa694c26b87448cf03af683e3109_6737621355140099473.jpg' : gameKey === 'planet' ? 'https://fastcdn.hoyoverse.com/static-resource-v2/2025/09/24/aada3336beaad91e73997f6648a80e54_8862525620124846948.png' : 'https://hyl-static-res-prod.hoyolab.com/communityweb/business/nap.png'}" style="width: 22px; height: 22px; border-radius: 5px; opacity: ${isEnabled ? '1' : '0.5'}; flex-shrink: 0; display: block;">
                                         <span style="white-space: nowrap;">${GAME_NAMES[gameKey]}</span>
                                     </button>
                                 `;
@@ -1788,6 +1807,7 @@
             document.getElementById('modalGameGenshin').checked = true;
             document.getElementById('modalGameStarrail').checked = true;
             document.getElementById('modalGameZenless').checked = true;
+            document.getElementById('modalGamePlanet').checked = true;
             document.getElementById('webhookModal').classList.add('show');
         }
 
@@ -1803,6 +1823,7 @@
             document.getElementById('modalGameGenshin').checked = webhook.games?.genshin === true;
             document.getElementById('modalGameStarrail').checked = webhook.games?.starrail === true;
             document.getElementById('modalGameZenless').checked = webhook.games?.zenless === true;
+            document.getElementById('modalGamePlanet').checked = webhook.games?.planet === true;
             document.getElementById('webhookModal').classList.add('show');
         }
 
@@ -1826,7 +1847,8 @@
                 games: {
                     genshin: document.getElementById('modalGameGenshin').checked,
                     starrail: document.getElementById('modalGameStarrail').checked,
-                    zenless: document.getElementById('modalGameZenless').checked
+                    zenless: document.getElementById('modalGameZenless').checked,
+                    planet: document.getElementById('modalGamePlanet').checked
                 }
             };
             
