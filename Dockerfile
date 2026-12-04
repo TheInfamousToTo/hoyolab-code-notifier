@@ -10,6 +10,7 @@ RUN pip install --root-user-action=ignore --upgrade pip && \
 # Copy application files
 COPY app.py .
 COPY templates/ templates/
+COPY static/ static/
 
 # Create data directory
 RUN mkdir -p /app/data

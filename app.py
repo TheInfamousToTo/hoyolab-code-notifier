@@ -543,7 +543,8 @@ def get_config():
     games_info = {}
     for game_key, game_data in GAMES_DATA.items():
         games_info[game_key] = {
-            "name": game_data["name"]
+            "name": game_data["name"],
+            "redeem_url": game_data.get("redeem_url", "")
         }
     
     return jsonify({
