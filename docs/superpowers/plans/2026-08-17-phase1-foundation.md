@@ -1307,9 +1307,7 @@ def mask_url(url: str) -> str:
     parts = url.rstrip("/").split("/")
     if len(parts) < 2:
         return url
-    token_part = parts[-1]
-    masked_token = (token_part[:3] + "..." + token_part[-3:]) if len(token_part) > 8 else "..."
-    parts[-1] = masked_token
+    parts[-1] = "..."
     return "/".join(parts)
 
 
