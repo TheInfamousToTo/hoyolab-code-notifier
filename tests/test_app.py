@@ -16,6 +16,7 @@ os.environ["CODES_PATH"] = str(Path(TEST_DIR.name) / "sent_codes.json")
 os.environ["ADMIN_TOKEN"] = "test-token-with-at-least-32-characters"
 os.environ["STATS_SERVICE_URL"] = ""  # never post to the real stats service
 notifier = importlib.import_module("app")
+notifier_security = importlib.import_module("security")
 notifier.stop_checker.set()
 CSRF = hmac.digest(
     os.environ["ADMIN_TOKEN"].encode(),
@@ -39,9 +40,27 @@ class DashboardSecurityTests(unittest.TestCase):
         self.assertEqual(self.client.get("/health").json, {"status": "ok"})
 
     def test_read_and_html_require_authentication(self):
-        self.assertEqual(self.client.get("/").status_code, 401)
-        self.assertEqual(self.client.get("/api/config").status_code, 401)
+        page = self.client.get("/")
+        self.assertEqual(page.status_code, 302)
+        self.assertTrue(page.location.endswith("/login"))
+        api = self.client.get("/api/config")
+        self.assertEqual(api.status_code, 401)
+        self.assertNotIn("WWW-Authenticate", api.headers)  # no browser pop-up
         self.assertEqual(self.client.get("/", headers=self.read_headers).status_code, 200)
+
+    def test_login_page_signs_in_and_out(self):
+        client = notifier.app.test_client()
+        self.assertEqual(client.get("/login").status_code, 200)
+        with patch.object(notifier_security.time, "sleep"):
+            bad = client.post("/login", data={"username": "admin", "password": "wrong"})
+        self.assertEqual(bad.status_code, 401)
+        self.assertEqual(client.get("/api/config").status_code, 401)
+        good = client.post("/login", data={"username": "admin", "password": os.environ["ADMIN_TOKEN"]})
+        self.assertEqual(good.status_code, 302)
+        self.assertEqual(client.get("/api/config").status_code, 200)
+        self.assertEqual(client.post("/logout").status_code, 403)  # CSRF still required
+        self.assertEqual(client.post("/logout", data={"csrf_token": CSRF}).status_code, 302)
+        self.assertEqual(client.get("/api/config").status_code, 401)
 
     def test_csrf_required_for_mutations(self):
         result = self.client.post("/api/config", json={"check_interval": 900},

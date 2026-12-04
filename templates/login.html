@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121726">
+    <title>Sign in · HoYoLab Code Notifier</title>
+    <link rel="preload" href="/static/fonts/mplus-rounded-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 400; font-display: swap; src: url(/static/fonts/mplus-rounded-400-latin.woff2) format('woff2'); }
+        @font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 500; font-display: swap; src: url(/static/fonts/mplus-rounded-500-latin.woff2) format('woff2'); }
+        @font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 700; font-display: swap; src: url(/static/fonts/mplus-rounded-700-latin.woff2) format('woff2'); }
+        @font-face { font-family: 'M PLUS Rounded 1c'; font-weight: 800; font-display: swap; src: url(/static/fonts/mplus-rounded-800-latin.woff2) format('woff2'); }
+        :root {
+            --night: #121726; --night-2: #1a2133; --night-3: #222a40; --night-4: #2b3450;
+            --trim: #d3bc8e; --trim-soft: rgba(211, 188, 142, 0.24); --trim-faint: rgba(211, 188, 142, 0.12);
+            --cream: #ece5d8; --cream-2: #f5f0e6; --ink: #2a3045; --ink-2: #5a5f6e;
+            --text: #ece5d8; --text-2: #b9b2a3; --text-3: #9a9486;
+            --danger: #e88a7c; --danger-ink: #a4392b;
+            --genshin: #5fc9d0; --starrail: #a98ef0; --zenless: #f2b134; --planet: #7fcf6c;
+            --radius: 10px; --radius-lg: 14px;
+            --font: 'M PLUS Rounded 1c', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--text);
+            background: radial-gradient(1200px 600px at 85% -10%, rgba(211, 188, 142, 0.07), transparent 60%), var(--night);
+            min-height: 100vh; display: grid; place-items: center; padding: 20px;
+        }
+        ::selection { background: var(--trim); color: var(--night); }
+        :focus-visible { outline: 2px solid var(--trim); outline-offset: 2px; border-radius: 6px; }
+        svg.i { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        .envelope { width: min(400px, 100%); }
+        .seal {
+            width: 56px; height: 56px; margin: 0 auto -28px; position: relative; z-index: 1;
+            display: grid; place-items: center; border-radius: 50%;
+            background: var(--trim); color: var(--night);
+            box-shadow: inset 0 0 0 3px var(--night), inset 0 0 0 4px var(--trim), 0 8px 20px -8px rgba(0, 0, 0, 0.7);
+        }
+        .seal svg.i { width: 26px; height: 26px; stroke-width: 2; }
+        .letter {
+            background: var(--cream); color: var(--ink);
+            border-radius: var(--radius-lg);
+            padding: 44px 28px 28px;
+            box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+            position: relative; overflow: hidden;
+        }
+        .letter::before {
+            content: ""; position: absolute; inset: 0 0 auto; height: 4px;
+            background: linear-gradient(90deg, var(--genshin) 0 25%, var(--starrail) 25% 50%, var(--zenless) 50% 75%, var(--planet) 75%);
+        }
+        h1 { font-size: 1.35rem; font-weight: 800; text-align: center; line-height: 1.25; }
+        .sub { text-align: center; color: var(--ink-2); font-size: 0.88rem; margin: 6px 0 22px; }
+        .field { display: grid; gap: 6px; margin-bottom: 14px; }
+        label { font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+        .input {
+            width: 100%; min-height: 46px; padding: 0 14px;
+            font: inherit; font-size: 0.95rem; color: var(--ink);
+            background: var(--cream-2);
+            border: 1px solid #cdbf9f; border-radius: var(--radius);
+            transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+        }
+        .input:hover { border-color: #b89f6c; }
+        .input:focus { outline: none; border-color: #a88c52; box-shadow: 0 0 0 3px rgba(168, 140, 82, 0.22); }
+        .error {
+            display: flex; gap: 8px; align-items: flex-start;
+            background: rgba(164, 57, 43, 0.08); color: var(--danger-ink);
+            border: 1px solid rgba(164, 57, 43, 0.28); border-radius: var(--radius);
+            padding: 10px 12px; font-size: 0.85rem; font-weight: 500; margin-bottom: 16px;
+        }
+        .btn {
+            width: 100%; min-height: 48px; margin-top: 6px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            border-radius: 999px; border: 1px solid var(--night);
+            background: var(--night); color: var(--cream);
+            font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+            transition: background 180ms var(--ease), transform 180ms var(--ease);
+        }
+        .btn:hover { background: var(--night-3); }
+        .btn:active { transform: translateY(1px); }
+        .foot { text-align: center; font-size: 0.78rem; color: var(--text-3); margin-top: 18px; }
+        .foot code { font-family: ui-monospace, Consolas, monospace; color: var(--text-2); }
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></symbol>
+    </svg>
+    <main class="envelope">
+        <div class="seal" aria-hidden="true"><svg class="i"><use href="#i-mail"/></svg></div>
+        <form class="letter" method="post" action="/login">
+            <h1>HoYoLab Code Notifier</h1>
+            <p class="sub">Sign in to open the mailbox</p>
+            {% if error %}
+            <p class="error" role="alert"><svg class="i"><use href="#i-alert"/></svg>{{ error }}</p>
+            {% endif %}
+            <div class="field">
+                <label for="username">Username</label>
+                <input class="input" id="username" name="username" value="admin" autocomplete="username" required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input class="input" id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+            </div>
+            <button class="btn" type="submit">Sign in</button>
+        </form>
+        <p class="foot">Forgot it? It's in <code>data/admin_token</code>.</p>
+    </main>
+</body>
+</html>

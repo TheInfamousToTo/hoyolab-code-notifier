@@ -180,7 +180,8 @@ The statistics dashboard is now served **locally** from the notifier's persisted
 | `CODES_API_BASES` | `https://api.ennead.cc/mihoyo,https://api.satrawi.com/hoyolab` | Comma-separated hoyoverse-api bases; all are queried and merged, so one being down is fine |
 | `CODES_PATH` | `/app/data/sent_codes.json` | Path to sent codes file |
 | `PORT` | `5000` | Web server port |
-| `ADMIN_TOKEN` | Automatically generated | Password for HTTP Basic authentication; set 16+ characters for predictable deployment |
+| `ADMIN_TOKEN` | Automatically generated | Password for the sign-in page (username `admin`); set 16+ characters for predictable deployment. API clients may send it as HTTP Basic or `Bearer` |
+| `SESSION_COOKIE_SECURE` | off | Set to `true` when the dashboard is served over HTTPS |
 | `ADMIN_TOKEN_PATH` | `<config directory>/admin_token` | Persisted password file when `ADMIN_TOKEN` is unset |
 | `STATS_SERVICE_URL` | `https://hoyolab-backend.satrawi.com/api/webhook/code-discovered` | Shared statistics service that each newly delivered code is reported to; empty disables it. The dashboard's own statistics never depend on it |
 
@@ -202,12 +203,12 @@ webhook URLs are permitted, and redirects are not followed.
 **After upgrading:** restart the container, retrieve the new `admin_token` from
 the persisted `data/` volume (or configure `ADMIN_TOKEN`), then sign in.
 Keep your dashboard behind a trusted LAN, Tailscale, or authenticated reverse proxy;
-HTTP Basic passwords should not be sent over plaintext HTTP across untrusted
-networks. Terminate TLS at a reverse proxy when exposing the service remotely.
+the sign-in form should not be sent over plaintext HTTP across untrusted
+networks. Sessions last 30 days; changing the password signs everyone out. Terminate TLS at a reverse proxy when exposing the service remotely.
 
-Do not commit `data/` or your webhook tokens. Unlike older releases, this
-version does not automatically forward discovered code data to an external
-statistics server. To run regression tests: `python -m unittest discover -s tests -v`.
+Do not commit `data/` or your webhook tokens. Each newly delivered code is
+reported to the statistics service in `STATS_SERVICE_URL`; set it empty to
+turn that off. To run regression tests: `python -m unittest discover -s tests -v`.
 
 ## Suggested next features
 

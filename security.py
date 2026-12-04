@@ -11,7 +11,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import requests
-from flask import Response, jsonify, request
+import time
+from datetime import timedelta
+
+from flask import jsonify, redirect, render_template, request, session
 
 
 WEBHOOK_PATTERN = re.compile(r"^/api/webhooks/[0-9]+/[A-Za-z0-9_.-]+$")
@@ -97,35 +100,67 @@ def _load_admin_token():
 
 
 def configure_security(app):
-    """Authenticate all dashboard/API routes except a non-sensitive healthcheck."""
+    """Sign-in page plus session cookie for the dashboard; only /health is public.
+
+    API clients may still send Basic or Bearer credentials, but no response
+    asks the browser for them, so it never shows its own login pop-up.
+    """
     password = _load_admin_token()
     csrf = hmac.digest(password.encode(), b"hoyolab-code-notifier-csrf-v1", "sha256").hex()
     app.jinja_env.globals["csrf_token"] = csrf
     app.config["MAX_CONTENT_LENGTH"] = 65536
+    # Derived from the password: sessions survive restarts, and a new password signs everyone out.
+    app.secret_key = hmac.digest(password.encode(), b"hoyolab-code-notifier-session-v1", "sha256")
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
+        PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    )
+
+    def credentials_ok(username, supplied):
+        return username == "admin" and hmac.compare_digest((supplied or "").encode(), password.encode())
+
+    def header_authenticated():
+        auth = request.authorization
+        bearer = request.headers.get("Authorization", "")
+        return (
+            auth is not None and auth.type.lower() == "basic"
+            and credentials_ok(auth.username, auth.password)
+        ) or (bearer.startswith("Bearer ") and hmac.compare_digest(bearer[7:].encode(), password.encode()))
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        error = None
+        if request.method == "POST":
+            if credentials_ok(request.form.get("username", ""), request.form.get("password", "")):
+                session.clear()
+                session.permanent = True
+                session["user"] = "admin"
+                return redirect("/")
+            # ponytail: fixed delay per failed attempt; add per-IP lockout if this is ever exposed publicly.
+            time.sleep(1)
+            error = "That username and password don't match."
+        elif session.get("user"):
+            return redirect("/")
+        return render_template("login.html", error=error), (401 if error else 200)
+
+    @app.route("/logout", methods=["POST"])
+    def logout():
+        session.clear()
+        return redirect("/login")
 
     @app.before_request
     def protect_dashboard():
-        if request.path == "/health":
+        if request.path in ("/health", "/login") or request.path.startswith("/static/"):
             return None
-        auth = request.authorization
-        bearer = request.headers.get("Authorization", "")
-        authenticated = (
-            auth is not None
-            and auth.type.lower() == "basic"
-            and auth.username == "admin"
-            and hmac.compare_digest(auth.password or "", password)
-        ) or (
-            bearer.startswith("Bearer ")
-            and hmac.compare_digest(bearer[7:], password)
-        )
-        if not authenticated:
-            return Response(
-                "Authentication required",
-                401,
-                {"WWW-Authenticate": 'Basic realm="HoYoLab Code Notifier", charset="UTF-8"'},
-            )
+        if not (session.get("user") == "admin" or header_authenticated()):
+            if request.path.startswith("/api/"):
+                return jsonify({"success": False, "message": "Sign in required"}), 401
+            return redirect("/login")
         if request.method not in ("GET", "HEAD", "OPTIONS"):
-            if not hmac.compare_digest(request.headers.get("X-CSRF-Token", ""), csrf):
+            supplied = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")
+            if not hmac.compare_digest(supplied, csrf):
                 return jsonify({"success": False, "message": "Invalid CSRF token"}), 403
         return None
 
