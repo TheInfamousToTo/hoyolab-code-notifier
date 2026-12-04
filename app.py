@@ -26,19 +26,31 @@ GAMES_DATA = {
     "genshin": {
         "name": "Genshin Impact",
         "api_url": "https://api.ennead.cc/mihoyo/genshin/codes",
-        "redeem_url": "https://genshin.hoyoverse.com/en/gift?code="
+        "redeem_url": "https://genshin.hoyoverse.com/en/gift?code=",
+        "hoyolab_game_id": 2
     },
     "starrail": {
         "name": "Honkai: Star Rail",
         "api_url": "https://api.ennead.cc/mihoyo/starrail/codes",
-        "redeem_url": "https://hsr.hoyoverse.com/gift?code="
+        "redeem_url": "https://hsr.hoyoverse.com/gift?code=",
+        "hoyolab_game_id": 6
     },
     "zenless": {
         "name": "Zenless Zone Zero",
         "api_url": "https://api.ennead.cc/mihoyo/zenless/codes",
-        "redeem_url": "https://zenless.hoyoverse.com/redemption?code="
+        "redeem_url": "https://zenless.hoyoverse.com/redemption?code=",
+        "hoyolab_game_id": 8
+    },
+    "planet": {
+        "name": "Petit Planet",
+        # No third-party API covers Petit Planet yet: official HoYoLab feed only.
+        # Codes are redeemed in-game (Settings > Account > Redemption Code).
+        "hoyolab_game_id": 10
     }
 }
+
+# Official HoYoLab game page; lists live codes (exchange_group) during livestreams
+HOYOLAB_CODES_URL = "https://bbs-api-os.hoyolab.com/community/painter/wapi/circle/channel/guide/material?game_id={}"
 
 # Default configuration (user settings only)
 DEFAULT_CONFIG = {
@@ -131,17 +143,17 @@ def load_sent_codes():
                     else:
                         # Old format - just game: [codes] structure
                         sent_codes = data
-                        code_expiration_data = {"genshin": {}, "starrail": {}, "zenless": {}}
+                        code_expiration_data = {k: {} for k in GAMES_DATA}
                 else:
-                    sent_codes = {"genshin": [], "starrail": [], "zenless": []}
-                    code_expiration_data = {"genshin": {}, "starrail": {}, "zenless": {}}
+                    sent_codes = {k: [] for k in GAMES_DATA}
+                    code_expiration_data = {k: {} for k in GAMES_DATA}
         except Exception as e:
             print(f"Error loading sent codes: {e}")
-            sent_codes = {"genshin": [], "starrail": [], "zenless": []}
-            code_expiration_data = {"genshin": {}, "starrail": {}, "zenless": {}}
+            sent_codes = {k: [] for k in GAMES_DATA}
+            code_expiration_data = {k: {} for k in GAMES_DATA}
     else:
-        sent_codes = {"genshin": [], "starrail": [], "zenless": []}
-        code_expiration_data = {"genshin": {}, "starrail": {}, "zenless": {}}
+        sent_codes = {k: [] for k in GAMES_DATA}
+        code_expiration_data = {k: {} for k in GAMES_DATA}
         save_sent_codes()
     
     return sent_codes
@@ -159,32 +171,76 @@ def save_sent_codes():
 
 
 def fetch_codes(game_key):
-    """Fetch codes from API for a specific game"""
+    """Fetch codes for a game from every source it has, deduplicated by code"""
     game_data = GAMES_DATA.get(game_key, {})
-    api_url = game_data.get("api_url")
-    
-    if not api_url:
-        return []
-    
+    codes = []
+    if game_data.get("api_url"):
+        codes += fetch_ennead_codes(game_key, game_data["api_url"])
+    if game_data.get("hoyolab_game_id"):
+        codes += fetch_hoyolab_codes(game_key, game_data["hoyolab_game_id"])
+
+    seen = set()
+    unique = []
+    for code_data in codes:
+        code = str(code_data.get("code", "")).upper()
+        if code and code not in seen:
+            seen.add(code)
+            unique.append(code_data)
+    return unique
+
+
+def fetch_ennead_codes(game_key, api_url):
+    """Fetch codes from the ennead.cc aggregator API"""
     try:
         response = requests.get(api_url, headers={
             "User-Agent": "HoyoLabCodeNotifier/1.0"
         }, timeout=10)
-        
+
         if response.status_code != 200:
             print(f"API returned {response.status_code} for {game_key}")
             return []
-        
+
         data = response.json()
         codes = data.get("active", [])
-        
+
         if not isinstance(codes, list):
             print(f"Invalid data format for {game_key}")
             return []
-        
+
         return codes
     except Exception as e:
         print(f"Error fetching codes for {game_key}: {e}")
+        return []
+
+
+def parse_hoyolab_codes(data):
+    """Extract active codes from a HoYoLab material response"""
+    codes = []
+    for module in (data.get("data") or {}).get("modules") or []:
+        group = module.get("exchange_group") or {}
+        for bonus in group.get("bonuses") or []:
+            code = bonus.get("exchange_code")
+            if code and bonus.get("code_status", "ON") == "ON":
+                codes.append({"code": code, "rewards": []})
+    return codes
+
+
+def fetch_hoyolab_codes(game_key, game_id):
+    """Fetch live codes from HoYoLab's official game page"""
+    try:
+        response = requests.get(HOYOLAB_CODES_URL.format(game_id), headers={
+            "User-Agent": "HoyoLabCodeNotifier/1.0",
+            "x-rpc-language": "en-us",
+            "x-rpc-client_type": "4",
+            "x-rpc-app_version": "2.42.0"
+        }, timeout=10)
+        data = response.json()
+        if data.get("retcode") != 0:
+            print(f"HoYoLab returned retcode {data.get('retcode')} for {game_key}")
+            return []
+        return parse_hoyolab_codes(data)
+    except Exception as e:
+        print(f"Error fetching HoYoLab codes for {game_key}: {e}")
         return []
 
 
@@ -311,6 +367,10 @@ def send_discord_notification(game_key, code_data):
         "zenless": {
             "name": "Eous",
             "avatar": "https://hyl-static-res-prod.hoyolab.com/communityweb/business/nap.png"
+        },
+        "planet": {
+            "name": "Petit Planet",
+            "avatar": "https://fastcdn.hoyoverse.com/static-resource-v2/2025/09/24/aada3336beaad91e73997f6648a80e54_8862525620124846948.png"
         }
     }
     
@@ -329,10 +389,15 @@ def send_discord_notification(game_key, code_data):
                 reward_items.append(str(reward))
         reward_str = "\n**Rewards:** " + ", ".join(reward_items)
     
+    if redeem_url:
+        redeem_text = f"**Redeem Link:**\n{redeem_url}{code}"
+    else:
+        redeem_text = "**Redeem in-game:** Settings > Account > Redemption Code"
+
     # Create embed for Discord
     embed = {
         "title": f"🎁 New Code Available for {game_name}!",
-        "description": f"**Code:** `{code}`{reward_str}\n\n**Redeem Link:**\n{redeem_url}{code}{expiration_text}",
+        "description": f"**Code:** `{code}`{reward_str}\n\n{redeem_text}{expiration_text}",
         "color": get_game_color(game_key),
         "timestamp": datetime.utcnow().isoformat(),
         "footer": {
@@ -405,7 +470,8 @@ def get_game_color(game_key):
     colors = {
         "genshin": 0x00BFFF,    # Light blue
         "starrail": 0x9B59B6,   # Purple
-        "zenless": 0xF1C40F     # Yellow
+        "zenless": 0xF1C40F,    # Yellow
+        "planet": 0x7ED957      # Green
     }
     return colors.get(game_key, 0x7289DA)
 
@@ -628,7 +694,7 @@ def add_webhook():
     data = request.json
     webhook_url = data.get("url", "").strip()
     webhook_name = data.get("name", "Webhook").strip()
-    games = data.get("games", {"genshin": True, "starrail": True, "zenless": True})
+    games = data.get("games", {k: True for k in GAMES_DATA})
     
     if not webhook_url:
         return jsonify({"success": False, "message": "Webhook URL is required"}), 400
@@ -849,8 +915,8 @@ def clear_codes():
         sent_codes[game] = []
         code_expiration_data[game] = {}
     else:
-        sent_codes = {"genshin": [], "starrail": [], "zenless": []}
-        code_expiration_data = {"genshin": {}, "starrail": {}, "zenless": {}}
+        sent_codes = {k: [] for k in GAMES_DATA}
+        code_expiration_data = {k: {} for k in GAMES_DATA}
     
     save_sent_codes()
     return jsonify({"success": True, "message": "Codes cleared"})

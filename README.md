@@ -11,7 +11,7 @@ Automatically monitors for new HoYoLab redemption codes and sends notifications 
 
 ## Features
 
-- 🎮 Supports **Genshin Impact**, **Honkai: Star Rail**, and **Zenless Zone Zero**
+- 🎮 Supports **Genshin Impact**, **Honkai: Star Rail**, **Zenless Zone Zero**, and **Petit Planet**
 - 🔔 **Multi-Webhook Support** - Send to multiple Discord channels with per-webhook game selection
 - ⏰ **Code Expiration Tracking** - See when codes expire with timezone-aware display
 - � **Code Statistics Dashboard** - Track total codes, weekly/monthly stats, and frequency charts
@@ -115,6 +115,7 @@ When a new code is found, you'll receive a Discord notification with game-specif
 | Genshin Impact | Paimon | Official game icon |
 | Honkai: Star Rail | PomPom | Official game icon |
 | Zenless Zone Zero | Eous | Official game icon |
+| Petit Planet | Petit Planet | Official game icon |
 
 ```
 🎁 New Code Available for Genshin Impact!
@@ -174,7 +175,7 @@ When using Docker, mount this directory as a volume to persist data.
 
 ## Credits
 
-Code data sourced from [api.ennead.cc](https://api.ennead.cc) (maintained by [torikushiii](https://github.com/torikushiii))
+Code data sourced from [api.ennead.cc](https://api.ennead.cc) (maintained by [torikushiii](https://github.com/torikushiii)) and HoYoLab's official game pages (livestream codes; the only source for Petit Planet so far)
 
 ## Contributing
 
