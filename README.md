@@ -177,6 +177,7 @@ The statistics dashboard is now served **locally** from the notifier's persisted
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `CONFIG_PATH` | `/app/data/config.json` | Path to config file |
+| `CODES_API_BASES` | `https://api.ennead.cc/mihoyo,https://api.satrawi.com/hoyolab` | Comma-separated hoyoverse-api bases; all are queried and merged, so one being down is fine |
 | `CODES_PATH` | `/app/data/sent_codes.json` | Path to sent codes file |
 | `PORT` | `5000` | Web server port |
 | `ADMIN_TOKEN` | Automatically generated | Password for HTTP Basic authentication; set 16+ characters for predictable deployment |
@@ -220,7 +221,7 @@ statistics server. To run regression tests: `python -m unittest discover -s test
 
 ## Credits
 
-Code data sourced from [api.ennead.cc](https://api.ennead.cc) (maintained by [torikushiii](https://github.com/torikushiii)) and HoYoLab's official game pages (livestream codes; the only source for Petit Planet so far)
+Code data sourced from [api.ennead.cc](https://api.ennead.cc) (maintained by [torikushiii](https://github.com/torikushiii)), a self-hosted copy of [hoyoverse-api](https://github.com/torikushiii/hoyoverse-api) at api.satrawi.com/hoyolab (fallback, and Petit Planet), and HoYoLab's official game pages (livestream codes)
 
 ## Contributing
 
