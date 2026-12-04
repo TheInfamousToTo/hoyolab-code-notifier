@@ -1645,32 +1645,44 @@
             let hasAnyCodes = false;
             let html = '';
             
-            for (const [game, codes] of Object.entries(codesWithExp)) {
+            // Flask sorts JSON keys; show games in GAME_NAMES order instead
+            const gameOrder = Object.keys(GAME_NAMES).filter(g => g in codesWithExp);
+            for (const game of gameOrder) {
+                const codes = codesWithExp[game];
                 const gameName = GAME_NAMES[game] || game;
-                
+
                 if (codes.length > 0) {
                     hasAnyCodes = true;
                 }
-                
+
+                // Newest first; long histories fold so every game stays visible
+                const tag = codeInfo => {
+                    const expStatus = codeInfo.expiration_status || {};
+                    const urgency = expStatus.urgency || 'unknown';
+                    const formattedExp = codeInfo.expiration_formatted;
+                    const expText = formattedExp || expStatus.text || 'No expiration info';
+                    return `<span class="code-tag">${codeInfo.code}<span class="expiration-badge ${urgency}" title="${formattedExp || ''}">${expText}</span></span>`;
+                };
+                const newest = [...codes].reverse();
+                const recent = newest.slice(0, 8).map(tag).join('');
+                const older = newest.slice(8);
                 html += `
                     <div class="codes-section">
                         <div class="codes-header">
                             <div class="codes-dot ${game}"></div>
-                            <span class="codes-title">${gameName}</span>
+                            <span class="codes-title">${gameName} (${codes.length})</span>
                         </div>
                         <div class="codes-list">
-                            ${codes.length > 0 
-                                ? codes.map(codeInfo => {
-                                    const code = codeInfo.code;
-                                    const expStatus = codeInfo.expiration_status || {};
-                                    const urgency = expStatus.urgency || 'unknown';
-                                    const formattedExp = codeInfo.expiration_formatted;
-                                    const expText = formattedExp || expStatus.text || 'No expiration info';
-                                    return `<span class="code-tag">${code}<span class="expiration-badge ${urgency}" title="${formattedExp || ''}">${expText}</span></span>`;
-                                }).join('')
+                            ${codes.length > 0
+                                ? recent
                                 : '<span class="code-tag" style="color: var(--text-muted); border-style: dashed;">No codes yet</span>'
                             }
                         </div>
+                        ${older.length > 0 ? `
+                        <details style="margin-top: 8px;">
+                            <summary class="codes-title" style="cursor: pointer;">Show ${older.length} older</summary>
+                            <div class="codes-list" style="margin-top: 8px;">${older.map(tag).join('')}</div>
+                        </details>` : ''}
                     </div>
                 `;
             }
