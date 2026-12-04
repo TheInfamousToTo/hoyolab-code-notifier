@@ -55,7 +55,8 @@ GAMES_DATA = {
         "hoyolab_game_id": 10
     }
 }
-assert set(GAMES_DATA) == set(SUPPORTED_GAMES), "update security.SUPPORTED_GAMES"
+if set(GAMES_DATA) != set(SUPPORTED_GAMES):
+    raise RuntimeError("GAMES_DATA and security.SUPPORTED_GAMES must list the same games")
 
 # Official HoYoLab game page; lists live codes (exchange_group) during livestreams
 HOYOLAB_CODES_URL = "https://bbs-api-os.hoyolab.com/community/painter/wapi/circle/channel/guide/material?game_id={}"
