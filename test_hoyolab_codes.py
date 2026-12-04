@@ -19,4 +19,6 @@ sample = {"retcode": 0, "data": {"modules": [
 assert app.parse_hoyolab_codes(sample) == [{"code": "PTPLLIVE1", "rewards": []}]
 assert app.parse_hoyolab_codes({"data": None}) == []
 assert "planet" in app.GAMES_DATA and app.sent_codes.get("planet") == []
+assert app.GAMES_DATA["planet"]["api_slug"] == "petitplanet"
+assert app.CODES_API_BASES == ["https://api.ennead.cc/mihoyo", "https://api.satrawi.com/hoyolab"]
 print("ok")
