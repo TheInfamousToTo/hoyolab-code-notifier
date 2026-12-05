@@ -160,6 +160,7 @@ https://genshin.hoyoverse.com/en/gift?code=GENSHINGIFT
 | `/health` | GET | Minimal unauthenticated health check |
 | `/api/dashboard-summary` | GET | Local summary statistics |
 | `/api/statistics/frequency?days=30` | GET | Daily local code discovery counts |
+| `/api/community` | GET | Installs and Discord channels across everyone running the notifier (from the statistics service, cached 5 minutes) |
 | `/api/export/csv` | GET | Export code history as CSV |
 | `/api/export/json` | GET | Export code history as JSON |
 
@@ -183,7 +184,7 @@ The statistics dashboard is now served **locally** from the notifier's persisted
 | `ADMIN_TOKEN` | Automatically generated | Password for the sign-in page (username `admin`); set 16+ characters for predictable deployment. API clients may send it as HTTP Basic or `Bearer` |
 | `SESSION_COOKIE_SECURE` | off | Set to `true` when the dashboard is served over HTTPS |
 | `ADMIN_TOKEN_PATH` | `<config directory>/admin_token` | Persisted password file when `ADMIN_TOKEN` is unset |
-| `STATS_SERVICE_URL` | `https://hoyolab-backend.satrawi.com/api/webhook/code-discovered` | Shared statistics service that each newly delivered code is reported to; empty disables it. The dashboard's own statistics never depend on it |
+| `STATS_SERVICE_URL` | `https://hoyolab-backend.satrawi.com/api/webhook/code-discovered` | Shared statistics service that each newly delivered code is reported to, with this install's random ID and how many channels the code reached; it also feeds the dashboard's "Everyone using the notifier" row. Empty disables both. The dashboard's own statistics never depend on it |
 
 ## Data Persistence
 
@@ -191,6 +192,7 @@ All data is stored in the `data/` directory:
 - `config.json` - Configuration settings
 - `sent_codes.json` - History of sent codes, per-destination deliveries, expiration dates and discovery timestamps
 - `admin_token` - Generated dashboard password (keep private, do not commit)
+- `instance_id` - Random anonymous ID sent to the statistics service so it can count installs
 
 When using Docker, mount this directory as a volume to persist data.
 

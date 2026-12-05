@@ -13,6 +13,8 @@ import re
 import io
 import csv
 import tempfile
+import uuid
+from urllib.parse import urlsplit
 import requests
 from flask import Flask, render_template, request, jsonify, Response
 from security import SUPPORTED_GAMES, configure_security, normalize_webhooks, post_discord_webhook
@@ -483,7 +485,7 @@ def send_discord_notification(game_key, code_data):
         if len(webhook_urls) > 1:
             time.sleep(0.5)
     if delivered and not stats_reported.get(delivery_key):
-        report_to_stats_service(game_key, code, reward_str, expiration_date)
+        report_to_stats_service(game_key, code, reward_str, expiration_date, len(delivered))
         stats_reported[delivery_key] = True
     return expected.issubset(delivered)
 
@@ -493,12 +495,31 @@ STATS_SERVICE_URL = os.environ.get(
 stats_reported = {}
 
 
-def report_to_stats_service(game_key, code, reward_str, expiration_date):
+def instance_id():
+    """Random anonymous id for this install, so the stats service can count installs."""
+    path = os.path.join(os.path.dirname(CONFIG_PATH) or ".", "instance_id")
+    try:
+        with open(path, encoding="utf-8") as f:
+            value = f.read().strip()
+        if re.fullmatch(r"[0-9a-f]{32}", value):
+            return value
+    except OSError:
+        pass
+    value = uuid.uuid4().hex
+    ensure_data_dir()
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(value + "\n")
+    return value
+
+
+def report_to_stats_service(game_key, code, reward_str, expiration_date, recipients=1):
     """Best effort: the dashboard's own stats are local; this feeds the shared stats service."""
     if not STATS_SERVICE_URL:
         return
     try:
         requests.post(STATS_SERVICE_URL, json={
+            "instance_id": instance_id(),
+            "recipients": recipients,
             "game": game_key,
             "code": code,
             "rewards": reward_str.replace("\n**Rewards:** ", "") if reward_str else "",
@@ -771,6 +792,27 @@ def dashboard_summary():
             for game, data in GAMES_DATA.items()
         },
     })
+
+
+_community_cache = {"at": 0, "data": None}
+
+
+@app.route('/api/community')
+def community_stats():
+    """Installs and channels across everyone running the notifier, from the stats service."""
+    if not STATS_SERVICE_URL:
+        return json_error("The statistics service is turned off", 404)
+    if time.time() - _community_cache["at"] > 300:
+        base = urlsplit(STATS_SERVICE_URL)
+        try:
+            response = requests.get(f"{base.scheme}://{base.netloc}/api/community", timeout=5, allow_redirects=False)
+            response.raise_for_status()
+            _community_cache.update(at=time.time(), data=response.json())
+        except (requests.RequestException, ValueError):
+            _community_cache["at"] = time.time()  # wait before retrying a down service
+            if _community_cache["data"] is None:
+                return json_error("The statistics service is unreachable", 502)
+    return jsonify(_community_cache["data"])
 
 
 @app.route('/api/statistics/frequency')

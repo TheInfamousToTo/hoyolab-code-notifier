@@ -714,7 +714,7 @@
                     <h2 id="archiveTitle">Archive</h2>
                     <span class="count">codes found over time</span>
                     <span class="spacer"></span>
-                    <button class="icon-btn" onclick="loadStatistics(); loadFrequencyChart();" title="Refresh statistics" aria-label="Refresh statistics"><svg class="i"><use href="#i-refresh"/></svg></button>
+                    <button class="icon-btn" onclick="loadStatistics(); loadFrequencyChart(); loadCommunity();" title="Refresh statistics" aria-label="Refresh statistics"><svg class="i"><use href="#i-refresh"/></svg></button>
                 </div>
                 <div class="panel-body">
                     <h3 class="archive-sub">All recipients</h3>
@@ -735,6 +735,11 @@
                     <div class="archive-actions">
                         <button class="btn btn-quiet" onclick="exportCSV()"><svg class="i"><use href="#i-download"/></svg>Export CSV</button>
                         <button class="btn btn-quiet" onclick="exportJSON()"><svg class="i"><use href="#i-download"/></svg>Export JSON</button>
+                    </div>
+                    <div id="communitySection" hidden>
+                        <h3 class="archive-sub">Everyone using the notifier</h3>
+                        <dl class="ledger" id="communityGrid"></dl>
+                        <p class="ledger-note" id="communityNote"></p>
                     </div>
                 </div>
             </section>
@@ -867,6 +872,7 @@
             loadStatus();
             loadStatistics();
             loadFrequencyChart();
+            loadCommunity();
             setInterval(loadStatus, 30000);
             setInterval(loadStatistics, 300000);
         });
@@ -892,6 +898,28 @@
                 grid.innerHTML = ledgerCell('Sent from here', Object.values(sent).flat().length)
                     + Object.entries(GAMES).map(([k, g]) => ledgerCell(g.short, (sent[k] || []).length, g.color)).join('');
                 note.textContent = 'Statistics could not be loaded, so these counts come from the code list.';
+            }
+        }
+
+        // Shared counts from the statistics service; hidden when it is off or unreachable.
+        async function loadCommunity() {
+            const section = document.getElementById('communitySection');
+            try {
+                const response = await fetch('/api/community');
+                if (!response.ok) throw new Error('Community statistics unavailable');
+                const d = await response.json();
+                const n = v => Number(v || 0).toLocaleString();
+                document.getElementById('communityGrid').innerHTML =
+                    ledgerCell('Active installs', n(d.active_installs))
+                    + ledgerCell('Discord channels', n(d.channels))
+                    + ledgerCell('Notifications sent', n(d.notifications))
+                    + ledgerCell('Codes tracked', n(d.codes));
+                document.getElementById('communityNote').textContent =
+                    `Installs and channels count notifiers that delivered a code in the last ${d.active_days || 30} days. `
+                    + 'Each install reports only a random ID and how many channels a code reached.';
+                section.hidden = false;
+            } catch (error) {
+                section.hidden = true;
             }
         }
 

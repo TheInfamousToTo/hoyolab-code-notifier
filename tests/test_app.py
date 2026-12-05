@@ -122,6 +122,24 @@ class DashboardSecurityTests(unittest.TestCase):
         self.assertEqual(len(self.client.get("/api/statistics/frequency?days=5",
                                headers=self.read_headers).json["daily"]), 5)
 
+    def test_community_stats_report_and_proxy(self):
+        self.assertEqual(self.client.get("/api/community", headers=self.read_headers).status_code, 404)
+        url = "https://stats.example/api/webhook/code-discovered"
+        with patch.object(notifier, "STATS_SERVICE_URL", url), \
+                patch.object(notifier.requests, "post") as post, \
+                patch.object(notifier.requests, "get") as get:
+            notifier.report_to_stats_service("genshin", "ABC", "", None, 3)
+            sent = post.call_args.kwargs["json"]
+            self.assertRegex(sent["instance_id"], r"^[0-9a-f]{32}$")
+            self.assertEqual(sent["instance_id"], notifier.instance_id())  # stable across calls
+            self.assertEqual(sent["recipients"], 3)
+            get.return_value = Mock(status_code=200, json=lambda: {"active_installs": 5})
+            get.return_value.raise_for_status = Mock()
+            notifier._community_cache.update(at=0, data=None)
+            result = self.client.get("/api/community", headers=self.read_headers)
+            self.assertEqual(result.json, {"active_installs": 5})
+            self.assertEqual(get.call_args.args[0], "https://stats.example/api/community")
+
     def test_retries_failed_webhooks_without_repeating_success(self):
         other = "https://discord.com/api/webhooks/123456789/second_token.abc"
         notifier.config["webhooks"] = [

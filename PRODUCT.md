@@ -23,7 +23,7 @@ A small self-hosted bridge from code sources to Discord, with per-webhook, per-g
 - Runs as a single Docker container (Flask + gunicorn, port 5050 on the host), configured entirely through this one web page or `config.json`.
 - Code sources: api.ennead.cc for Genshin, Star Rail and Zenless; HoYoLab's official game pages (livestream codes) for all four games, and the only source for Petit Planet.
 - Notifications are Discord webhook embeds with a per-game mascot name and avatar.
-- An optional external statistics backend (hoyolab-backend.satrawi.com) supplies totals and a 30-day frequency chart; the page falls back to local counts when it is unreachable.
+- Statistics come from the notifier's own history. The external statistics backend (hoyolab-backend.satrawi.com) adds a community row: anonymous installs, Discord channels and notifications across everyone running the notifier. That row is hidden when the backend is off or unreachable.
 
 ## Capabilities and Constraints
 
