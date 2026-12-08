@@ -521,6 +521,10 @@ def report_to_stats_service(game_key, code, reward_str, expiration_date, recipie
         requests.post(STATS_SERVICE_URL, json={
             "instance_id": instance_id(),
             "recipients": recipients,
+            # Channels this install serves across all games, so the shared count
+            # does not shrink to the last code's game.
+            "channels": len({w.get("url") for w in config.get("webhooks", [])
+                             if isinstance(w, dict) and w.get("url") and any(w.get("games", {}).values())}),
             "game": game_key,
             "code": code,
             "rewards": reward_str.replace("\n**Rewards:** ", "") if reward_str else "",

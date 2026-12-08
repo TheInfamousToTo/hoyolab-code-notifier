@@ -133,6 +133,15 @@ class DashboardSecurityTests(unittest.TestCase):
             self.assertRegex(sent["instance_id"], r"^[0-9a-f]{32}$")
             self.assertEqual(sent["instance_id"], notifier.instance_id())  # stable across calls
             self.assertEqual(sent["recipients"], 3)
+            self.assertEqual(sent["channels"], 0)
+            other = "https://discord.com/api/webhooks/123456789/second_token.abc"
+            notifier.config["webhooks"] = [
+                {"url": VALID_URL, "games": {"genshin": True, "planet": True}},
+                {"url": other, "games": {"genshin": True}},
+                {"url": "https://discord.com/api/webhooks/1/off", "games": {"genshin": False}},
+            ]
+            notifier.report_to_stats_service("planet", "ABC", "", None, 1)
+            self.assertEqual(post.call_args.kwargs["json"]["channels"], 2)
             get.return_value = Mock(status_code=200, json=lambda: {"active_installs": 5})
             get.return_value.raise_for_status = Mock()
             notifier._community_cache.update(at=0, data=None)
