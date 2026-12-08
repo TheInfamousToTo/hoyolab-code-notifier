@@ -64,8 +64,9 @@ GAMES_DATA = {
     "planet": {
         "name": "Petit Planet",
         # Upstream hoyoverse-api's slug; served by api.satrawi.com/hoyolab now and by
-        # api.ennead.cc once it deploys. Codes are redeemed in-game.
+        # api.ennead.cc once it deploys.
         "api_slug": "petitplanet",
+        "redeem_url": "https://planet.hoyoverse.com/en-us/redeem?code=",
         "hoyolab_game_id": 10
     }
 }

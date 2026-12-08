@@ -33,7 +33,7 @@ A small self-hosted bridge from code sources to Discord, with per-webhook, per-g
 - Sent codes history per game, with expiration status where known (most codes have none).
 - Actions: Check now, Clear history, Send support reminder (global).
 - Statistics: total and per-game counts, 30-day frequency chart, CSV/JSON export.
-- Petit Planet has no web redemption page; codes are redeemed in-game.
+- Petit Planet's web redemption page is planet.hoyoverse.com/en-us/redeem (launched with the game on 2026-12-04).
 - Single HTML template (`templates/index.html`) with inline CSS and vanilla JS; no build step.
 
 ## Brand Commitments
