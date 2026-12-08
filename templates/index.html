@@ -250,7 +250,9 @@
         .tab .new { width: 7px; height: 7px; border-radius: 50%; background: var(--trim); }
         .tab[aria-selected="true"] .new { background: var(--ink); }
         .env svg.i { width: 16px; height: 16px; }
-        .letter-code { font-family: var(--mono); font-weight: 500; font-size: 0.86rem; letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+        .letter-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+        .letter-code { font-family: var(--mono); font-weight: 500; font-size: 0.86rem; letter-spacing: 0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .letter-date { font-size: 0.72rem; color: var(--text-3); }
         .letter-exp { font-size: 0.75rem; color: var(--text-3); white-space: nowrap; }
         .letter-exp.critical { color: var(--danger); }
         .letter-exp.soon { color: var(--warn); }
@@ -1084,7 +1086,8 @@
             const out = {};
             for (const k of Object.keys(GAMES)) {
                 const list = withExp[k] || (plain[k] || []).map(code => ({ code }));
-                out[k] = [...list].reverse(); // newest first
+                // Newest found first; codes from before dates were kept go last, in sent order.
+                out[k] = [...list].reverse().sort((a, b) => (b.seen_at || '').localeCompare(a.seen_at || ''));
             }
             return out;
         }
@@ -1138,7 +1141,7 @@
                         const expText = exp.status && exp.status !== 'unknown' ? exp.text : '';
                         return `<li><button class="letter-row${unread ? ' unread' : ''}" role="option" aria-selected="${sel}" onclick="selectCodeAt(${idx})">
                             <span class="env">${icon(sel ? 'mail-open' : 'mail')}</span>
-                            <span class="letter-code">${esc(c.code)}</span>${unread ? '<span class="sr-only">new</span>' : ''}
+                            <span class="letter-main"><span class="letter-code">${esc(c.code)}</span>${c.seen_at ? `<span class="letter-date">Found ${esc(foundDate(c.seen_at))}</span>` : ''}</span>${unread ? '<span class="sr-only">new</span>' : ''}
                             ${expText ? `<span class="letter-exp ${esc(exp.urgency)}">${esc(expText)}</span>` : ''}
                         </button></li>`;
                     }).join('')}
@@ -1170,6 +1173,7 @@
                     <div class="letter-label">Redemption code</div>
                     <div class="letter-codebig">${esc(c.code)}</div>
                     <dl class="letter-facts">
+                        <div><dt>Found</dt><dd>${c.seen_at ? esc(foundDate(c.seen_at, true)) : 'Before dates were kept'}</dd></div>
                         <div><dt>Expires</dt><dd class="${exp.urgency === 'critical' ? 'critical' : ''}">${esc(expText)}</dd></div>
                         <div><dt>Goes to</dt><dd>${recipients.length ? esc(recipients.join(', ')) : 'No recipient has this game on'}</dd></div>
                         ${info.redeem_url ? '' : '<div><dt>How to redeem</dt><dd>In game: Settings › Account › Redemption Code</dd></div>'}
@@ -1189,6 +1193,12 @@
         }
 
         // Codes come from external sources: select by index, never by inlining the string into handlers
+        function foundDate(iso, withTime) {
+            const opts = { month: 'short', day: 'numeric', year: 'numeric' };
+            if (withTime) Object.assign(opts, { hour: '2-digit', minute: '2-digit' });
+            return new Date(iso).toLocaleString(undefined, opts);
+        }
+
         function selectCodeAt(idx) {
             selectedCode = (mailData()[selectedGame] || [])[idx]?.code ?? null;
             const scroll = document.querySelector('.letters')?.scrollTop || 0;

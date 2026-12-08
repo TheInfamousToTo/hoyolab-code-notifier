@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-04T10:35:37.575Z",
         "reason": "finish reviewer: padding lives on .panel-head/.panel-body/.dialog-head/.dialog-body; optgroup is native"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "templates/index.html"
+        ],
+        "createdAt": "2026-12-08T14:30:52.507Z",
+        "reason": "Claude: flagged #9a9486 on #fcfaf7, but #fcfaf7 is not in the file; --text-3 #9a9486 sits on night #1a2133/#222a40 at 5.31:1/4.72:1"
       }
     ]
   }

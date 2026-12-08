@@ -709,7 +709,7 @@ def get_status():
         codes_with_expiration[game_key] = []
         
         for code in game_codes:
-            code_info = {"code": code}
+            code_info = {"code": code, "seen_at": code_seen_at.get(game_key, {}).get(code)}
             if code in game_exp:
                 try:
                     exp_date = date_parser.parse(game_exp[code])
