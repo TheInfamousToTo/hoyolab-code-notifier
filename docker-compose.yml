@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   hoyolab-code-notifier:
     image: theinfamoustoto/hoyolab-code-notifier:latest
