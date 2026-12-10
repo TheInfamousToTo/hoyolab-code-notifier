@@ -452,7 +452,7 @@ def send_discord_notification(game_key, code_data):
         "title": f"🎁 New Code Available for {game_name}!",
         "description": f"**Code:** `{code}`{reward_str}\n\n{redeem_text}{expiration_text}",
         "color": get_game_color(game_key),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(tzutc()).isoformat(),
         "footer": {
             "text": "HoYoLab Code Notifier"
         }
@@ -900,7 +900,7 @@ def test_webhook():
             "title": "🔔 Test Notification",
             "description": "HoYoLab Code Notifier is configured correctly!",
             "color": 0x2ECC71,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(tzutc()).isoformat()
         }]
     }
     
@@ -998,7 +998,7 @@ def test_specific_webhook(index):
             "title": f"🔔 Test Notification",
             "description": f"Webhook **{webhook_name}** is configured correctly!",
             "color": 0x2ECC71,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(tzutc()).isoformat()
         }]
     }
     
@@ -1065,7 +1065,7 @@ def get_support_payload():
                 "text": "Every bit helps keep this project alive! Thank you! 🙏",
                 "icon_url": "https://github.githubassets.com/favicons/favicon.png"
             },
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(tzutc()).isoformat()
         }]
     }
 
